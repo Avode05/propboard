@@ -1,7 +1,7 @@
 (function () {
   var SRC = 'https://avode05.github.io/mynbaprediction/data.json', KEY = 'propboard-v1', PAGE = 150;
   var STATS = PB.STATS, POS = { G: 'Guardie', F: 'Ali', C: 'Centri' };
-  var SHORT = { stocks: 'Rub+Stop', ftm: 'TL segnati', fta: 'TL tentati', fga: 'Tiri tentati', tov: 'Perse', dd: 'Doppia doppia', td: 'Tripla doppia' };
+  var SHORT = { stocks: 'Rub+Stop', ftm: 'TL segnati', fta: 'TL tentati', fga: 'Tiri tentati', tov: 'Perse', fgm: 'Tiri segnati', fg3a: 'Triple tentate', dd: 'Doppia doppia', td: 'Tripla doppia' };
   var D = null, ROWS = [], SEASON = '';
   var st = { under: false, sort: 'l10', dir: -1, limit: PAGE,
     f: { game: '', team: '', stat: '', real: false, minG: 0, minL10: 0, q: '' } };

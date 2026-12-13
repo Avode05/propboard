@@ -8,7 +8,7 @@
     }
     // [id, date, opp, home, min, pts, reb, ast, fg3, teamId, stl, blk, tov, win, margin, ftm, fta, fga]
     var L = function (date, opp, home, min, pts, reb, ast, win) {
-      return ['x', date, opp, home, min, pts, reb, ast, 2, '1', 1, 2, 3, win, 0, 4, 5, 15];
+      return ['x', date, opp, home, min, pts, reb, ast, 2, '1', 1, 2, 3, win, 0, 4, 5, 15, 7, 6, 4];
     };
     var logs = [
       L('2026-12-10', 'BOS', 1, 30, 25, 5, 5, 1), // b2b with the 9th
@@ -53,6 +53,7 @@
     // fantasy, double-double, triple-double (stl 1, blk 2, tov 3 from L)
     eq(PB.val(L('2026-01-01', 'A', 1, 30, 20, 10, 5, 1), 'fant'), 20 + 12 + 7.5 + 3 + 6 - 3, 'fantasy');
     eq(PB.val(L('2026-01-01', 'A', 1, 30, 20, 10, 5, 1), 'dd'), 1, 'doppia doppia');
+    eq([PB.val(L('2026-01-01', 'A', 1, 30, 20, 10, 5, 1), 'fgm'), PB.val(L('2026-01-01', 'A', 1, 30, 20, 10, 5, 1), 'fg3a'), PB.val(L('2026-01-01', 'A', 1, 30, 20, 10, 5, 1), 'pf')], [7, 6, 4], 'segnati, triple tentate, falli');
     eq(PB.val(L('2026-01-01', 'A', 1, 30, 20, 9, 5, 1), 'dd'), 0, 'niente doppia doppia');
     eq(PB.val(L('2026-01-01', 'A', 1, 30, 20, 10, 11, 1), 'td'), 1, 'tripla doppia');
     eq(PB.hit([L('a', 'A', 1, 30, 20, 10, 5, 1), L('b', 'A', 1, 30, 9, 10, 5, 1)], 'dd', 0.5).over, 1, 'hit rate doppia doppia');

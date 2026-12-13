@@ -1,13 +1,14 @@
 // PropBoard pure logic: shared by the browser (window.PB) and node (require).
 (function (root) {
   // log columns: 0 id, 1 date, 2 opp, 3 home, 4 min, 5 pts, 6 reb, 7 ast, 8 fg3, 9 teamId,
-  // 10 stl, 11 blk, 12 tov, 13 win, 14 margin, 15 ftm, 16 fta, 17 fga
+  // 10 stl, 11 blk, 12 tov, 13 win, 14 margin, 15 ftm, 16 fta, 17 fga, 18 fgm, 19 fg3a, 20 pf (18-20 from 13/12/2026)
   var STATS = {
     pts: ['Punti', [5]], reb: ['Rimbalzi', [6]], ast: ['Assist', [7]], fg3: ['Triple', [8]],
     pra: ['P+R+A', [5, 6, 7]], pr: ['P+R', [5, 6]], pa: ['P+A', [5, 7]], ra: ['R+A', [6, 7]],
     stl: ['Rubate', [10]], blk: ['Stoppate', [11]], stocks: ['Rubate+Stoppate', [10, 11]],
     tov: ['Palle perse', [12]], ftm: ['Tiri liberi segnati', [15]], fta: ['Tiri liberi tentati', [16]],
-    fga: ['Tiri dal campo tentati', [17]],
+    fga: ['Tiri dal campo tentati', [17]], fgm: ['Tiri dal campo segnati', [18]],
+    fg3a: ['Triple tentate', [19]], pf: ['Falli', [20]],
     // same formulas as MyNbaPrediction (scripts/update-data.mjs), so its lines match
     fant: ['Fantasy', function (l) { return +l[5] + 1.2 * l[6] + 1.5 * l[7] + 3 * l[10] + 3 * l[11] - l[12]; }],
     dd: ['Doppia doppia', function (l) { return tens(l) >= 2 ? 1 : 0; }],
