@@ -1,0 +1,6 @@
+main.py
+mechanics.json
+MECHANICS.md
+__pycache__/
+shots/
+.playwright-cli/
