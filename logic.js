@@ -7,11 +7,18 @@
     pra: ['P+R+A', [5, 6, 7]], pr: ['P+R', [5, 6]], pa: ['P+A', [5, 7]], ra: ['R+A', [6, 7]],
     stl: ['Rubate', [10]], blk: ['Stoppate', [11]], stocks: ['Rubate+Stoppate', [10, 11]],
     tov: ['Palle perse', [12]], ftm: ['Tiri liberi segnati', [15]], fta: ['Tiri liberi tentati', [16]],
-    fga: ['Tiri dal campo tentati', [17]]
+    fga: ['Tiri dal campo tentati', [17]],
+    // same formulas as MyNbaPrediction (scripts/update-data.mjs), so its lines match
+    fant: ['Fantasy', function (l) { return +l[5] + 1.2 * l[6] + 1.5 * l[7] + 3 * l[10] + 3 * l[11] - l[12]; }],
+    dd: ['Doppia doppia', function (l) { return tens(l) >= 2 ? 1 : 0; }],
+    td: ['Tripla doppia', function (l) { return tens(l) >= 3 ? 1 : 0; }]
   };
+  function tens(l) { return [5, 6, 7, 10, 11].filter(function (c) { return +l[c] >= 10; }).length; }
 
   function val(log, stat) {
-    return STATS[stat][1].reduce(function (s, c) { return s + (+log[c] || 0); }, 0);
+    var c = STATS[stat][1];
+    if (typeof c === 'function') return Math.round(c(log) * 10) / 10;
+    return c.reduce(function (s, c) { return s + (+log[c] || 0); }, 0);
   }
   function played(logs) { return logs.filter(function (l) { return l[4] > 0; }); }
 

@@ -50,6 +50,12 @@
     // value and implied probability
     eq(Math.round(PB.value(60, 2) * 100), 20, 'value');
     eq(Math.round(PB.implied(2)), 50, 'implied');
+    // fantasy, double-double, triple-double (stl 1, blk 2, tov 3 from L)
+    eq(PB.val(L('2026-01-01', 'A', 1, 30, 20, 10, 5, 1), 'fant'), 20 + 12 + 7.5 + 3 + 6 - 3, 'fantasy');
+    eq(PB.val(L('2026-01-01', 'A', 1, 30, 20, 10, 5, 1), 'dd'), 1, 'doppia doppia');
+    eq(PB.val(L('2026-01-01', 'A', 1, 30, 20, 9, 5, 1), 'dd'), 0, 'niente doppia doppia');
+    eq(PB.val(L('2026-01-01', 'A', 1, 30, 20, 10, 11, 1), 'td'), 1, 'tripla doppia');
+    eq(PB.hit([L('a', 'A', 1, 30, 20, 10, 5, 1), L('b', 'A', 1, 30, 9, 10, 5, 1)], 'dd', 0.5).over, 1, 'hit rate doppia doppia');
     return ok + ' controlli superati';
   }
   if (typeof module !== 'undefined' && module.exports) {

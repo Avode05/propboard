@@ -1,7 +1,7 @@
 (function () {
   var SRC = 'https://avode05.github.io/mynbaprediction/data.json', KEY = 'propboard-v1', PAGE = 150;
   var STATS = PB.STATS, POS = { G: 'Guardie', F: 'Ali', C: 'Centri' };
-  var SHORT = { stocks: 'Rub+Stop', ftm: 'TL segnati', fta: 'TL tentati', fga: 'Tiri tentati', tov: 'Perse' };
+  var SHORT = { stocks: 'Rub+Stop', ftm: 'TL segnati', fta: 'TL tentati', fga: 'Tiri tentati', tov: 'Perse', dd: 'Doppia doppia', td: 'Tripla doppia' };
   var D = null, ROWS = [], SEASON = '';
   var st = { under: false, sort: 'l10', dir: -1, limit: PAGE,
     f: { game: '', team: '', stat: '', real: false, minG: 0, minL10: 0, q: '' } };
@@ -220,10 +220,41 @@
       '<div class="card"><div class="ctitle"><h2>Ultime partite</h2><div class="seg">' + [5, 10, 20, 'all'].map(function (r) {
         return '<button type="button" data-range="' + r + '"' + (P.range === r ? ' class="on"' : '') + '>' + (r === 'all' ? 'Tutte' : 'L' + r) + '</button>'; }).join('') + '</div></div>' +
       '<div class="chartwrap" id="chartwrap">' + chart(shown, s, line) + '</div><div id="bardetail" class="bardetail">' + barDetail() + '</div>' +
-      '<p class="muted small">Media: ' + num(PB.avg(shown, s)) + ' · Tocca una barra per i dettagli</p></div>' +
+      '<p class="muted small">Media: ' + num(PB.avg(shown, s)) + ' · Minuti attesi: ' + num(minAvg(played.slice(0, 10)), 0) + ' (media ultime 10) · Tocca una barra per i dettagli</p></div>' +
       '<div class="grid2">' + splitsCard(sp) + matchupCard() + '</div>' + oddsCard(w) + '</section>';
     main.innerHTML = html;
     var cw = document.getElementById('chartwrap'); if (cw) cw.scrollLeft = cw.scrollWidth;
+  }
+
+  function minAvg(logs) { return logs.length ? logs.reduce(function (a, l) { return a + +l[4]; }, 0) / logs.length : null; }
+
+  // ---------- AI picks (from MyNbaPrediction, same 5 picks as its AI tab) ----------
+  var AI_SRC = 'https://avode05.github.io/mynbaprediction/consigli-ai.json', AI = null;
+  function renderAI() {
+    if (!AI) {
+      main.innerHTML = '<p class="msg">Caricamento Consigli AI…</p>';
+      fetch(AI_SRC, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (j) { if (!j || !Array.isArray(j.picks)) throw new Error('formato inatteso'); AI = j; if (location.hash === '#ai') renderAI(); })
+        .catch(function (e) {
+          main.innerHTML = '<div class="error"><b>Consigli AI non disponibili.</b><p>' + esc(e.message || e) + '</p><button type="button" id="retry" class="btn">Riprova</button></div>';
+          document.getElementById('retry').onclick = renderAI;
+        });
+      return;
+    }
+    var rows = AI.picks.map(function (x) {
+      var pl = D.players.filter(function (p) { return p.name === x.name; })[0], lbl = STATS[x.s] ? STATS[x.s][0] : x.s;
+      var l10 = pl ? PB.hit(PB.played(pl.logs).slice(0, 10), x.s, +x.X) : null, ev = +x.pr * +x.odd - 1;
+      var name = pl && STATS[x.s] ? '<a href="#p/' + encodeURIComponent(x.name + '|' + x.s) + '">' + esc(x.name) + '</a>' : esc(x.name);
+      return '<div class="card ai"><div class="ctitle"><h2>' + name + '</h2><b class="' + (ev >= 0 ? 'good' : 'bad') + '">' + (ev >= 0 ? '+' : '') + num(ev * 100) + '%</b></div>' +
+        '<p>' + esc(x.team) + ' vs ' + esc(x.opp) + (x.iso ? ' · ' + hhmm(x.iso) : '') + '</p>' +
+        '<p><b>Over ' + num(+x.X) + ' ' + esc(lbl) + '</b> @ ' + num(+x.odd, 2) + '</p>' +
+        '<p class="muted small">Probabilità modello ' + num(+x.pr * 100, 0) + '% · implicita ' + num(PB.implied(+x.odd), 0) + '% · L10 ' + (l10 && l10.n ? l10.over + '/' + l10.n : '–') +
+        ' · puntata consigliata ' + num(+x.pct, 0) + '% del bankroll</p></div>';
+    });
+    main.innerHTML = '<section class="aiwrap"><p class="muted small">Consigli AI di MyNbaPrediction per la giornata ' + esc(AI.giornata) +
+      (AI.aggiornato ? ' (aggiornati ' + new Date(AI.aggiornato).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ')' : '') +
+      '. Solo Over, quota ≥ 1,70, linea di almeno 3 bookmaker. Valore = probabilità × quota − 1.</p>' +
+      (rows.length ? rows.join('') : '<p class="msg">Nessun consiglio per oggi.</p>') + '</section>';
   }
 
   function chart(logs, s, line) {
@@ -298,9 +329,9 @@
   // ---------- routing ----------
   function route() {
     if (!D) return;
-    var h = decodeURIComponent(location.hash.slice(1)), tab = h.indexOf('p/') === 0 ? 'player' : h === 'fav' ? 'fav' : 'board';
+    var h = decodeURIComponent(location.hash.slice(1)), tab = h.indexOf('p/') === 0 ? 'player' : h === 'fav' ? 'fav' : h === 'ai' ? 'ai' : 'board';
     [].forEach.call(document.querySelectorAll('#tabs a'), function (a) { a.classList.toggle('on', a.dataset.tab === tab); });
-    if (tab === 'player') openPlayer(h.slice(2)); else { P = null; renderBoard(tab === 'fav'); }
+    if (tab === 'player') openPlayer(h.slice(2)); else if (tab === 'ai') { P = null; renderAI(); } else { P = null; renderBoard(tab === 'fav'); }
   }
   window.addEventListener('hashchange', function () { route(); window.scrollTo(0, 0); });
 
